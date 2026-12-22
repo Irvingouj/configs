@@ -1,11 +1,42 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "instructions": ["~/.claude/CLAUDE.md"],
   "permissions": [
     { "action": "external_directory", "resource": "D:/", "effect": "allow" },
     { "action": "external_directory", "resource": "D:/*", "effect": "allow" },
     { "action": "read", "resource": "D:/*", "effect": "allow" },
     { "action": "edit", "resource": "D:/*", "effect": "allow" },
   ],
+  "providers": {
+    "openai": { "env": [] },
+    "anthropic": { "env": [] },
+    "google": { "env": [] },
+    "asus": {
+      "name": "ASUS GX10 (local)",
+      "package": "@ai-sdk/openai-compatible",
+      "compatibility": { "reasoningField": "reasoning", "maxTokensField": "max_tokens" },
+      "settings": { "baseURL": "http://127.0.0.1:18890/v1", "apiKey": "local", "headerTimeout": 900000, "timeout": false },
+      "models": {
+        "Inkling-2-Mini": {
+          "name": "Inkling 2 Mini (ASUS GX10)",
+          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"], "temperature": true, "reasoning": { "supported": true } },
+          "limit": { "context": 262144, "output": 32768 },
+        },
+      },
+    },
+  },
+  "mcp": {
+    "servers": {
+      "avalonia_devtools": {
+        "type": "local",
+        "command": ["avdt", "mcp"],
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": ["npx", "-y", "chrome-devtools-mcp@latest", "--browser-url=http://127.0.0.1:9222"],
+      },
+    },
+  },
   "plugins": [
     {
       "package": "./local-plugins/goal-mode",
