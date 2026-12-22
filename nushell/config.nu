@@ -29,6 +29,7 @@ alias got = git
 alias g = git
 alias carog = cargo
 alias celar = clear
+alias cc = claude --dangerously-skip-permissions
 
 # -------------------
 # 2. 自定义命令 (Custom Commands)
@@ -148,10 +149,6 @@ $env.config.hooks.pre_prompt ++= [{||
     }
 }]
 
-
-def --wrapped cc [...args: string] {
-    ^"C:/Program Files/Git/bin/bash.exe" -c $"claude --dangerously-skip-permissions ($args | str join ' ')"
-}
 
 # bro: Q&A with session + doc context (gpt-5.4-nano)
 #   bro <question>        → continues session (or starts new with docs)

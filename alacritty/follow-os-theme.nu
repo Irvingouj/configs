@@ -54,8 +54,8 @@ def replace-line [file: path, pattern: string, replacement: string] {
 def apply [mode: string, zellij_kdl: path] {
     cp ($THEMES | path join $"solarized_($mode).toml") ($THEMES | path join current.toml)
     replace-line $zellij_kdl '(?m)^explicit_theme_hue "\w+"' $'explicit_theme_hue "($mode)"'
-    # The ANSI themes draw with the terminal's palette, which is Solarized
-    replace-line (claude-settings) '"theme":\s*"[^"]*"' $'"theme": "($mode)-ansi"'
+    # Not the -ansi themes: Solarized's bright black is the background colour, so their dim text vanishes
+    replace-line (claude-settings) '"theme":\s*"[^"]*"' $'"theme": "($mode)"'
     # Only the theme mode is light/dark; `tabs.mode` is "off", so it never matches
     replace-line (opencode-cli) '"mode":\s*"(light|dark)"' $'"mode": "($mode)"'
 }

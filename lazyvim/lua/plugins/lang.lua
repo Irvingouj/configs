@@ -168,7 +168,29 @@ return {
     "seblyng/roslyn.nvim",
     cond = vim.fn.has("nvim-0.12") == 1,
     ft = { "cs", "razor" },
-    opts = {},
+    opts = {
+      -- RDM ships RemoteDesktopManagerWindows as both .sln and .slnx; take the .slnx instead of asking
+      choose_target = function(targets)
+        local slnx = vim.tbl_filter(function(target)
+          return vim.endswith(target, ".slnx")
+        end, targets)
+        return #slnx == 1 and slnx[1] or nil
+      end,
+    },
+    config = function(_, opts)
+      require("roslyn").setup(opts)
+
+      -- RDM keeps one Foo.<Platform>.csproj per platform beside shared sources, and roslyn.nvim takes the
+      -- first (Android), loading a solution that can't restore here, so every shared type goes missing.
+      local platform = vim.fn.has("win32") == 1 and "Windows" or vim.fn.has("mac") == 1 and "Mac" or "Linux"
+      local discovery = require("roslyn.sln.discovery")
+      local find_project = discovery.find_project
+      discovery.find_project = function(bufnr)
+        local csproj = find_project(bufnr)
+        local own = csproj and csproj:gsub("%.[^./]+%.csproj$", "." .. platform .. ".csproj")
+        return own and vim.uv.fs_stat(own) and own or csproj
+      end
+    end,
   },
   {
     "neovim/nvim-lspconfig",

@@ -26,3 +26,5 @@ $env.Path = (
     | prepend "D:\\Dev\\cache\\.bun\\bin"                   # omp.exe (Bun global bin on this machine)
     | uniq
 )
+# Claude Code uses the claude.ai login; the machine-wide API key would switch it to API-key auth.
+hide-env -i ANTHROPIC_API_KEY

@@ -17,3 +17,14 @@ vim.keymap.set("n", "<leader>cy", function()
   vim.fn.setreg("+", table.concat(messages, "\n"))
   vim.notify("Diagnostic copied")
 end, { desc = "Copy Diagnostic" })
+
+local block = require("config.blocked").map
+
+block("i", "<Esc>", "NO ESC", { { want = "Leave insert mode", press = "ctrl + c" } })
+
+-- A raw Ctrl-C skips InsertLeave, so plugins and block inserts would never see me leave insert mode.
+vim.keymap.set("i", "<C-c>", "<Esc>", { desc = "Leave insert mode" })
+
+for arrow, key in pairs({ Left = "h", Down = "j", Up = "k", Right = "l" }) do
+  block({ "n", "x" }, "<" .. arrow .. ">", "NO ARROWS", { { want = "Move " .. arrow:lower(), press = key } })
+end
